@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>هدية من توتي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --burgundy-dark: #2b0712;
+      --burgundy-mid: #4a0e20;
+      --burgundy-light: #7a1c38;
+      --rose-gold: #f4c2c2;
+      --accent: #d94668;
+      --glass: rgba(43, 7, 18, 0.55);
+      --glass-border: rgba(244, 194, 194, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Cairo', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, var(--burgundy-light), var(--burgundy-mid) 45%, var(--burgundy-dark) 100%);
+      color: #fff;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    /* خلفية الورد الخفيف المتحرك */
+    .roses-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .rose-particle {
+      position: absolute;
+      bottom: -60px;
+      opacity: 0.14;
+      filter: blur(0.4px);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.9);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.16;
+      }
+      85% {
+        opacity: 0.14;
+      }
+      100% {
+        transform: translateY(-115vh) rotate(360deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* كارت شاشة الترحيب */
+    .welcome-card {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 420px;
+      padding: 38px 26px;
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55), inset 0 0 20px rgba(244, 194, 194, 0.08);
+      text-align: center;
+      animation: cardEntrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardEntrance {
+      0% {
+        opacity: 0;
+        transform: translateY(35px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .gift-icon {
+      font-size: 52px;
+      display: inline-block;
+      margin-bottom: 14px;
+      animation: pulseGift 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGift {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.12) rotate(-5deg); }
+    }
+
+    /* أنيميشن ظهور الكلام */
+    .animated-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.6;
+      color: var(--rose-gold);
+      margin-bottom: 30px;
+      text-shadow: 0 4px 18px rgba(217, 70, 104, 0.45);
+    }
+
+    .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(16px);
+      animation: wordReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes wordReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* الأزرار */
+    .buttons-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      min-height: 56px;
+    }
+
+    .btn {
+      padding: 12px 30px;
+      border-radius: 50px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .btn-accept {
+      background: linear-gradient(135deg, #e11d48, #9f1239);
+      color: #fff;
+      box-shadow: 0 10px 25px rgba(225, 29, 72, 0.45);
+    }
+
+    .btn-accept:hover, .btn-accept:active {
+      transform: scale(1.06);
+      box-shadow: 0 14px 30px rgba(225, 29, 72, 0.65);
+    }
+
+    .btn-reject {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--rose-gold);
+      border: 1px solid var(--glass-border);
+      transition: left 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.2s ease;
+      z-index: 20;
+    }
+
+    /* المحتوى بعد الموافقة */
+    .main-content {
+      display: none;
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 480px;
+      padding: 24px 0;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .main-content.active {
+      display: flex;
+      animation: fadeInMain 0.9s ease forwards;
+    }
+
+    @keyframes fadeInMain {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .photo-card {
+      width: 100%;
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 12px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translateY(30px);
+      animation: slidePhoto 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .photo-card:nth-child(2) {
+      animation-delay: 0.25s;
+    }
+
+    @keyframes slidePhoto {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .photo-card img {
+      width: 100%;
+      border-radius: 16px;
+      display: block;
+      object-fit: cover;
+    }
+
+    /* شريط تحكم بسيط للأغنية */
+    .music-pill {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: rgba(43, 7, 18, 0.85);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      padding: 10px 22px;
+      border-radius: 50px;
+      color: var(--rose-gold);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+    }
+
+    .music-pill.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- خلفية الورد الخفيف -->
+  <div class="roses-bg" id="rosesBg"></div>
+
+  <!-- شاشة الترحيب -->
+  <div class="welcome-card" id="welcomeCard">
+    <div class="gift-icon">🎁</div>
+    <h1 class="animated-title" id="welcomeText"></h1>
+    <div class="buttons-area">
+      <button class="btn btn-accept" id="acceptBtn">موافقة</button>
+      <button class="btn btn-reject" id="rejectBtn">لا</button>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي بعد الموافقة (بدون كلام إضافي) -->
+  <div class="main-content" id="mainContent">
+    <div class="photo-card">
+      <img src="pic1.jpg" alt="pic1" />
+    </div>
+    <div class="photo-card">
+      <img src="pic2.jpg" alt="pic2" />
+    </div>
+  </div>
+
+  <!-- الأغنية -->
+  <audio id="bgMusic" src="song.mp3" loop preload="auto"></audio>
+  <button class="music-pill" id="musicToggle">🎵 إيقاف / تشغيل</button>
+
+  <script>
+    // 1. توليد ورد خفيف عائم في الخلفية
+    const rosesBg = document.getElementById('rosesBg');
+    const roseSymbols = ['🌹', '🥀', '🌸'];
+    for (let i = 0; i < 18; i++) {
+      const span = document.createElement('span');
+      span.className = 'rose-particle';
+      span.textContent = roseSymbols[i % roseSymbols.length];
+      span.style.left = Math.random() * 100 + 'vw';
+      span.style.fontSize = (22 + Math.random() * 24) + 'px';
+      span.style.animationDuration = (12 + Math.random() * 14) + 's';
+      span.style.animationDelay = (Math.random() * 10) + 's';
+      rosesBg.appendChild(span);
+    }
+
+    // 2. أنيميشن ظهور جملة الترحيب كلمة بكلمة
+    const phrase = "جالك هدية من توتي.. تقبليها ولا لا؟";
+    const welcomeText = document.getElementById('welcomeText');
+    phrase.split(' ').forEach((word, index) => {
+      const span = document.createElement('span');
+      span.className = 'word';
+      span.textContent = word;
+      span.style.animationDelay = (0.25 + index * 0.14) + 's';
+      welcomeText.appendChild(span);
+      welcomeText.appendChild(document.createTextNode(' '));
+    });
+
+    // 3. هروب زرار "لا" عند أي محاولة لمس أو ضغط
+    const rejectBtn = document.getElementById('rejectBtn');
+    const acceptBtn = document.getElementById('acceptBtn');
+    const funnyLabels = ["لا", "متأكدة؟", "حاولي تاني 😜", "مش هتعرفي", "دوسي موافقة بقى", "مفيش لا هنا!"];
+    let escapeCount = 0;
+
+    function moveRejectButton(e) {
+      if (e) e.preventDefault();
+      escapeCount++;
+
+      // تغيير النص بلطف مع كل هروب وتكبير زرار الموافقة شوية
+      rejectBtn.textContent = funnyLabels[escapeCount % funnyLabels.length];
+      const scaleVal = Math.min(1 + escapeCount * 0.06, 1.35);
+      acceptBtn.style.transform = `scale(${scaleVal})`;
+
+      // تحويل الزرار لوضع حر داخل الشاشة كلها
+      if (rejectBtn.style.position !== 'fixed') {
+        rejectBtn.style.position = 'fixed';
+      }
+
+      const padding = 20;
+      const maxX = window.innerWidth - rejectBtn.offsetWidth - padding;
+      const maxY = window.innerHeight - rejectBtn.offsetHeight - padding;
+
+      const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+      const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+      rejectBtn.style.left = randomX + 'px';
+      rejectBtn.style.top = randomY + 'px';
+    }
+
+    rejectBtn.addEventListener('touchstart', moveRejectButton, { passive: false });
+    rejectBtn.addEventListener('mousedown', moveRejectButton);
+    rejectBtn.addEventListener('click', moveRejectButton);
+
+    // 4. عند الضغط على موافقة
+    const welcomeCard = document.getElementById('welcomeCard');
+    const mainContent = document.getElementById('mainContent');
+    const bgMusic = document.getElementById('bgMusic');
+    const musicToggle = document.getElementById('musicToggle');
+
+    acceptBtn.addEventListener('click', () => {
+      rejectBtn.style.display = 'none';
+      welcomeCard.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+      welcomeCard.style.opacity = '0';
+      welcomeCard.style.transform = 'scale(0.9)';
+
+      setTimeout(() => {
+        welcomeCard.style.display = 'none';
+        mainContent.classList.add('active');
+        musicToggle.classList.add('show');
+      }, 480);
+
+      // تشغيل الأغنية تلقائياً
+      bgMusic.play().catch(() => {});
+    });
+
+    musicToggle.addEventListener('click', () => {
+      if (bgMusic.paused) {
+        bgMusic.play();
+        musicToggle.textContent = '🎵 الأغنية شغالة';
+      } else {
+        bgMusic.pause();
+        musicToggle.textContent = '🔇 الأغنية متوقفة';
+      }
+    });
+  </script>
+</body>
+</html>
